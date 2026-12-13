@@ -148,6 +148,7 @@ func TestMasNuevaJavaComparaNumerosNoTexto(t *testing.T) {
 func TestHerramientaJavaEligeLaVersionMasNueva(t *testing.T) {
 	base := t.TempDir()
 	t.Setenv("LOCALAPPDATA", base)
+	t.Setenv("XDG_DATA_HOME", base)
 	dir := filepath.Join(base, "CodeGuard", "engines")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)

@@ -1,6 +1,7 @@
 package linters
 
 import (
+	"codeguard/internal/textutil"
 	"crypto/sha256"
 	"encoding/hex"
 	"os"
@@ -37,7 +38,7 @@ func dnbParsear(texto string) []dnbDiag {
 		}
 		mensaje, _ := dnbSinProyecto(m[6])
 		d := dnbDiag{
-			Archivo: filepath.ToSlash(m[1]),
+			Archivo: textutil.ASlash(m[1]),
 			Nivel:   m[4],
 			Codigo:  m[5],
 			Mensaje: mensaje,
@@ -221,9 +222,9 @@ func dnbPista(codigo string) string {
 // Windows. Un path que no cuelga de la raíz —los targets del SDK, por
 // ejemplo— se deja tal cual: mejor uno raro que uno inventado.
 func dnbRelativizar(archivo string, bases []string) string {
-	f := filepath.ToSlash(archivo)
+	f := textutil.ASlash(archivo)
 	for _, b := range bases {
-		base := strings.TrimSuffix(filepath.ToSlash(b), "/")
+		base := strings.TrimSuffix(textutil.ASlash(b), "/")
 		if base != "" && len(f) > len(base)+1 && f[len(base)] == '/' &&
 			strings.EqualFold(f[:len(base)], base) {
 			return f[len(base)+1:]
@@ -318,7 +319,7 @@ func dnbAmbito(repoRoot, csproj string) []string {
 			continue
 		}
 		for _, m := range dnbRefProyecto.FindAllStringSubmatch(string(raw), -1) {
-			ref := path.Clean(path.Join(path.Dir(actual), filepath.ToSlash(m[1])))
+			ref := path.Clean(path.Join(path.Dir(actual), textutil.ASlash(m[1])))
 			if ref == "." || strings.HasPrefix(ref, "../") || path.IsAbs(ref) || vistos[ref] {
 				continue
 			}

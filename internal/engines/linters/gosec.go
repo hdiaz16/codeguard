@@ -1,6 +1,7 @@
 package linters
 
 import (
+	"codeguard/internal/textutil"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -105,7 +106,7 @@ func paquetesGosec(archivos []string) []string {
 	vistos := map[string]bool{}
 	var paquetes []string
 	for _, archivo := range archivos {
-		dir := filepath.ToSlash(filepath.Dir(archivo))
+		dir := textutil.ASlash(filepath.Dir(archivo))
 		paquete := "."
 		if dir != "." {
 			paquete = "./" + strings.TrimPrefix(dir, "./")
@@ -143,7 +144,7 @@ func parseGosecJSON(raw, repoRoot string) ([]finding.Finding, error) {
 				relPath = rel
 			}
 		}
-		relPath = filepath.ToSlash(relPath)
+		relPath = textutil.ASlash(relPath)
 
 		lineNum, _ := strconv.Atoi(issue.Line)
 

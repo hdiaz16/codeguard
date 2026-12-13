@@ -1,6 +1,7 @@
 package linters
 
 import (
+	"codeguard/internal/textutil"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -33,7 +34,7 @@ func archivosShell(in engines.Input) []string {
 		if f.Status == "D" {
 			continue
 		}
-		p := filepath.ToSlash(f.Path)
+		p := textutil.ASlash(f.Path)
 		if strings.HasSuffix(p, ".sh") || strings.HasSuffix(p, ".bash") {
 			out = append(out, f.Path)
 		}
@@ -109,10 +110,10 @@ func hallazgosShellCheck(repoRoot, raw string) ([]finding.Finding, error) {
 
 	var findings []finding.Finding
 	for _, d := range diags {
-		rel := filepath.ToSlash(d.File)
+		rel := textutil.ASlash(d.File)
 		if filepath.IsAbs(d.File) {
 			if r, err := filepath.Rel(repoRoot, d.File); err == nil {
-				rel = filepath.ToSlash(r)
+				rel = textutil.ASlash(r)
 			}
 		}
 		sev, blocking := finding.Info, false

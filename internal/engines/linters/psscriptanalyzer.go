@@ -1,6 +1,7 @@
 package linters
 
 import (
+	"codeguard/internal/textutil"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -132,14 +133,14 @@ func hallazgosPSSA(repoRoot string, raw []byte) ([]finding.Finding, error) {
 	}
 	var findings []finding.Finding
 	for _, d := range diags {
-		rel := filepath.ToSlash(d.ScriptPath)
+		rel := textutil.ASlash(d.ScriptPath)
 		if filepath.IsAbs(d.ScriptPath) {
 			abs := d.ScriptPath
 			if a, err := filepath.EvalSymlinks(abs); err == nil {
 				abs = a
 			}
 			if r, err := filepath.Rel(canonRoot, abs); err == nil && !strings.HasPrefix(r, "..") {
-				rel = filepath.ToSlash(r)
+				rel = textutil.ASlash(r)
 			}
 		}
 		sev, blocking := finding.Warning, false

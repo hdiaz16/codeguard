@@ -1,6 +1,7 @@
 package linters
 
 import (
+	"codeguard/internal/textutil"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -31,7 +32,7 @@ func (ActionLint) Name() string { return "actionlint" }
 // .github/workflows/ (la ruta viaja con '/' desde el diff). Las composite
 // actions (action.yml) quedan fuera: actionlint valida workflows, no acciones.
 func esWorkflow(p string) bool {
-	p = filepath.ToSlash(p)
+	p = textutil.ASlash(p)
 	if !strings.HasPrefix(p, ".github/workflows/") && !strings.Contains(p, "/.github/workflows/") {
 		return false
 	}
@@ -126,10 +127,10 @@ func hallazgosActionLint(repoRoot, raw string) ([]finding.Finding, error) {
 
 	var findings []finding.Finding
 	for _, e := range errs {
-		rel := filepath.ToSlash(e.Filepath)
+		rel := textutil.ASlash(e.Filepath)
 		if filepath.IsAbs(e.Filepath) {
 			if r, err := filepath.Rel(repoRoot, e.Filepath); err == nil {
-				rel = filepath.ToSlash(r)
+				rel = textutil.ASlash(r)
 			}
 		}
 		kind := e.Kind
