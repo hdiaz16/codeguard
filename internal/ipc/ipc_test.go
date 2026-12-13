@@ -2,6 +2,7 @@ package ipc
 
 import (
 	"net"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -168,12 +169,16 @@ func TestPipeNameLlevaElSIDDelUsuario(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasPrefix(name, `\\.\pipe\codeguard-`) {
-		t.Errorf("nombre inesperado: %q", name)
+	if runtime.GOOS == "windows" {
+		if !strings.HasPrefix(name, `\\.\pipe\codeguard-`) {
+			t.Errorf("nombre inesperado: %q", name)
+		}
+	} else if !strings.HasSuffix(name, ".sock") || !strings.Contains(name, "codeguard-") {
+		t.Errorf("socket inesperado: %q", name)
 	}
 	// El sufijo es el SID: sin él, dos usuarios de la misma máquina
 	// compartirían pipe y el DACL no tendría sentido.
-	if strings.TrimPrefix(name, `\\.\pipe\codeguard-`) == "" {
+	if runtime.GOOS == "windows" && strings.TrimPrefix(name, `\\.\pipe\codeguard-`) == "" {
 		t.Error("el pipe no lleva el SID del usuario")
 	}
 }
