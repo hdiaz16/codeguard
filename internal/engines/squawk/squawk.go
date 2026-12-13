@@ -3,6 +3,7 @@
 package squawk
 
 import (
+	"codeguard/internal/textutil"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -186,7 +187,7 @@ func (e *Engine) Run(ctx context.Context, in engines.Input) ([]finding.Finding, 
 			Severity: sev,
 			// Política §7: migración insegura bloquea (migration_unsafe: block).
 			Blocking: blocking,
-			File:     filepath.ToSlash(v.File),
+			File:     textutil.ASlash(v.File),
 			Line:     v.Line + 1, // squawk reporta base 0
 			Message:  msg,
 			Why: "Cambio de esquema con riesgo de lock o incompatibilidad. Pasar el lint no basta: " +
@@ -306,7 +307,7 @@ func ilegibles(repoRoot string, porArchivo map[string]violation, lineas map[stri
 				Pillar:   finding.Data,
 				Severity: finding.Warning,
 				Blocking: false,
-				File:     filepath.ToSlash(v.File),
+				File:     textutil.ASlash(v.File),
 				Line:     v.Line + 1,
 				Message:  "no reviso esta migración: " + quePasaAqui,
 				Why: "El analizador de migraciones lee sentencias de esquema. Esto no lo es, " +
@@ -327,7 +328,7 @@ func ilegibles(repoRoot string, porArchivo map[string]violation, lineas map[stri
 			Pillar:   finding.Data,
 			Severity: finding.Error,
 			Blocking: true,
-			File:     filepath.ToSlash(v.File),
+			File:     textutil.ASlash(v.File),
 			Line:     v.Line + 1,
 			Message:  "no pude revisar esta migración: no parsea como PostgreSQL",
 			Why: "Cuando el análisis tropieza con la sintaxis DEJA DE MIRAR el resto del archivo. " +
