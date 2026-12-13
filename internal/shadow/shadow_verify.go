@@ -1,6 +1,7 @@
 package shadow
 
 import (
+	"codeguard/internal/textutil"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -66,7 +67,7 @@ func verify(req *ipc.Request, pillar finding.Pillar, content string, determinist
 	var ok []finding.Finding
 	rejected := 0
 	for _, lf := range parsed.Findings {
-		file := filepath.ToSlash(strings.TrimSpace(lf.File))
+		file := textutil.ASlash(strings.TrimSpace(lf.File))
 		key := fmt.Sprintf("%s|%d", strings.ToLower(file), lf.Line)
 		lineas := fileLines(req.RepoRoot, file)
 		switch {
