@@ -4,6 +4,7 @@
 package registry
 
 import (
+	"codeguard/internal/textutil"
 	"encoding/json"
 	"errors"
 	"io/fs"
@@ -167,7 +168,7 @@ func rutaCanonica(p string) string {
 			p = resuelto
 		}
 	}
-	return strings.TrimRight(filepath.ToSlash(p), "/")
+	return strings.TrimRight(textutil.ASlash(p), "/")
 }
 
 // normalizarRuta es la IDENTIDAD de un proyecto: su ruta canónica en
