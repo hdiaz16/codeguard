@@ -29,8 +29,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/Microsoft/go-winio"
 )
 
 func TestConDaemonYSinDaemonElVeredictoEsElMismo(t *testing.T) {
@@ -291,7 +289,7 @@ func arrancarDaemonCon(t *testing.T, binDaemon, datos, pipe string, entorno []st
 func exigirPipeLibre(t *testing.T, pipe string) {
 	t.Helper()
 	espera := 500 * time.Millisecond
-	conn, err := winio.DialPipe(pipe, &espera)
+	conn, err := dialPipePrueba(pipe, espera)
 	if err != nil {
 		return // nadie contesta: el nombre es nuestro
 	}
@@ -317,7 +315,7 @@ func pipeDePrueba(t *testing.T) string {
 		}
 		return r
 	}, t.Name())
-	return fmt.Sprintf(`\\.\pipe\codeguard-verificacion-%s-%d`, limpio, os.Getpid())
+	return nombrePipePrueba(limpio, os.Getpid())
 }
 
 // esperarAlPipe espera a que el daemon atienda su pipe, y distingue "tarda" de
@@ -353,7 +351,7 @@ func esperarAlPipeVigilado(pipe string, plazo time.Duration, murio <-chan error)
 	limite := time.After(plazo)
 	for {
 		espera := 500 * time.Millisecond
-		if conn, err := winio.DialPipe(pipe, &espera); err == nil {
+		if conn, err := dialPipePrueba(pipe, espera); err == nil {
 			conn.Close()
 			return nil
 		}
