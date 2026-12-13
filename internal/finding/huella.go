@@ -1,6 +1,7 @@
 package finding
 
 import (
+	"codeguard/internal/textutil"
 	"crypto/sha256"
 	"encoding/hex"
 	"log"
@@ -222,7 +223,7 @@ func AsignarHuellas(fs []Finding, fuente FuenteDeLineas) {
 // divergir.
 func huellaV2(f *Finding, ancla string) string {
 	h := sha256.Sum256([]byte(dominioHuellaV2 + f.Engine + "\x00" + f.RuleKey + "\x00" +
-		filepath.ToSlash(f.File) + "\x00" + strings.TrimSpace(f.LineContent) + "\x00" + ancla))
+		textutil.ASlash(f.File) + "\x00" + strings.TrimSpace(f.LineContent) + "\x00" + ancla))
 	return PrefijoV2 + hex.EncodeToString(h[:])
 }
 
@@ -230,7 +231,7 @@ func huellaV2(f *Finding, ancla string) string {
 // es el alias de transición que permite que una baseline v1 siga suprimiendo
 // durante la ventana dual. Nunca es identidad primaria.
 func huellaV1(rule, file, contenido string) string {
-	h := sha256.Sum256([]byte(rule + "\x00" + filepath.ToSlash(file) + "\x00" + strings.TrimSpace(contenido)))
+	h := sha256.Sum256([]byte(rule + "\x00" + textutil.ASlash(file) + "\x00" + strings.TrimSpace(contenido)))
 	return hex.EncodeToString(h[:])
 }
 
