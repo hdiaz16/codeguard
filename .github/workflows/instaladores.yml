@@ -1,0 +1,42 @@
+name: instaladores
+# Valida ambos instaladores de pies a cabeza: instalar, ejecutar, desinstalar limpio.
+on:
+  workflow_dispatch:
+  push:
+    paths: ["dist/**", "cmd/**", "internal/**", ".github/workflows/instaladores.yml"]
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - name: Tests
+        run: go test ./internal/... ./cmd/codeguard/
+      - name: Tarball + instalador
+        run: |
+          sh dist/linux/build-tarball.sh
+          tar -xzf dist/codeguard-dev-linux-amd64.tar.gz -C /tmp
+          HOME=/tmp/cghome sh /tmp/codeguard-dev-linux-amd64/install.sh
+          /tmp/cghome/.local/bin/codeguard version
+          HOME=/tmp/cghome sh /tmp/codeguard-dev-linux-amd64/uninstall.sh
+          test ! -e /tmp/cghome/.local/bin/codeguard
+          test ! -e /tmp/cghome/.local/share/codeguard
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - name: Build Windows
+        run: go build -o codeguard.exe ./cmd/codeguard
+      - name: Inno Setup silencioso + desinstalación limpia
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          # build-dist.ps1 genera reglas.iss/motores.iss y compila setup.iss
+          ./dist/build-dist.ps1
+          Start-Process -Wait dist/CodeGuard-Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART'
+          & "$env:LOCALAPPDATA\CodeGuard\bin\codeguard.exe" version
+          Start-Process -Wait "$env:LOCALAPPDATA\CodeGuard\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART'
+          if (Test-Path "$env:LOCALAPPDATA\CodeGuard\bin\codeguard.exe") { throw "residuo tras desinstalar" }
