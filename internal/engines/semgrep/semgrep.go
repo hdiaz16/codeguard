@@ -1,6 +1,7 @@
 package semgrep
 
 import (
+	"codeguard/internal/textutil"
 	"context"
 	"encoding/json"
 	"errors"
@@ -83,7 +84,7 @@ func (e *Engine) Plan(in engines.Input) []engines.Unidad {
 		if f.Status == "D" {
 			continue
 		}
-		out = append(out, engines.Unidad{Clase: "file", Ruta: filepath.ToSlash(f.Path)})
+		out = append(out, engines.Unidad{Clase: "file", Ruta: textutil.ASlash(f.Path)})
 	}
 	return out
 }
@@ -114,7 +115,7 @@ func recibos(in engines.Input, parciales []string) []engines.Recibo {
 		if f.Status == "D" {
 			continue
 		}
-		u := engines.Unidad{Clase: "file", Ruta: filepath.ToSlash(f.Path)}
+		u := engines.Unidad{Clase: "file", Ruta: textutil.ASlash(f.Path)}
 		if parcial[u.Ruta] {
 			out = append(out, engines.Recibo{Unidad: u, Estado: engines.CoberturaParcial, Motivo: "analisis-parcial"})
 		} else {
@@ -240,7 +241,7 @@ func sinParciales(objetivos []objetivo, parciales map[string]bool) []objetivo {
 	}
 	out := make([]objetivo, 0, len(objetivos))
 	for _, o := range objetivos {
-		if !parciales[filepath.ToSlash(o.rel)] {
+		if !parciales[textutil.ASlash(o.rel)] {
 			out = append(out, o)
 		}
 	}
@@ -457,7 +458,7 @@ func (e *Engine) correrLote(ctx context.Context, bin, rules string, in engines.I
 			// Política de compuertas §7: semgrep ERROR bloquea, WARNING avisa.
 			Severity:    sev,
 			Blocking:    sev == finding.Error,
-			File:        filepath.ToSlash(rel),
+			File:        textutil.ASlash(rel),
 			Line:        r.Start.Line,
 			EndLine:     r.End.Line,
 			Message:     r.Extra.Message,
@@ -476,8 +477,11 @@ func (e *Engine) correrLote(ctx context.Context, bin, rules string, in engines.I
 // Windows) que semgrep pone en un error de objetivo. Si no cae dentro del repo,
 // se deja tal cual: mejor una ruta rara que perder el objetivo.
 func relDe(repoRoot, ruta string) string {
-	if r, err := filepath.Rel(repoRoot, ruta); err == nil && !strings.HasPrefix(r, "..") {
-		return filepath.ToSlash(r)
+	if r, ok := textutil.RelSlash(repoRoot, ruta); ok {
+		return r
 	}
-	return filepath.ToSlash(ruta)
+	if r, err := filepath.Rel(repoRoot, ruta); err == nil && !strings.HasPrefix(r, "..") {
+		return textutil.ASlash(r)
+	}
+	return textutil.ASlash(ruta)
 }
