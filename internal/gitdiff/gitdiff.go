@@ -2,9 +2,9 @@ package gitdiff
 
 import (
 	"bytes"
+	"codeguard/internal/textutil"
 	"fmt"
 	"os/exec"
-	"path/filepath"
 	"strings"
 
 	"codeguard/internal/engines/proc"
@@ -189,7 +189,7 @@ func read(repoRoot string, banderas, revs []string) (*Diff, error) {
 		}
 		status := parts[0][:1]
 		path := parts[len(parts)-1] // en renames (R100\told\tnew) el destino es el último campo
-		cf := ChangedFile{Path: filepath.ToSlash(path), Status: status}
+		cf := ChangedFile{Path: textutil.ASlash(path), Status: status}
 		if status != "D" {
 			cf.SHA256 = SHA256De(repoRoot, path)
 		}

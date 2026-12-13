@@ -2,6 +2,7 @@ package gitdiff
 
 import (
 	"bytes"
+	"codeguard/internal/textutil"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
@@ -96,7 +97,7 @@ func anadidasComoTexto(repoRoot string, banderas, revs []string) (map[string][]L
 				// Borrado: no hay archivo nuevo que escanear.
 				continue
 			}
-			archivo = filepath.ToSlash(strings.TrimPrefix(nombre, "b/"))
+			archivo = textutil.ASlash(strings.TrimPrefix(nombre, "b/"))
 		case archivo != "" && bytes.HasPrefix(l, []byte("@@ ")):
 			linea = inicioDelHunk(l)
 		case archivo != "" && linea > 0 && bytes.HasPrefix(l, []byte("+")):
@@ -170,12 +171,12 @@ func ConCambiosSinPreparar(repoRoot string, rutas []string) ([]string, error) {
 	sucios := make(map[string]bool)
 	for _, l := range strings.Split(strings.TrimSpace(string(out)), "\n") {
 		if l != "" {
-			sucios[filepath.ToSlash(l)] = true
+			sucios[textutil.ASlash(l)] = true
 		}
 	}
 	var divergentes []string
 	for _, r := range rutas {
-		if sucios[filepath.ToSlash(r)] {
+		if sucios[textutil.ASlash(r)] {
 			divergentes = append(divergentes, r)
 		}
 	}
@@ -225,7 +226,7 @@ func Rastreados(repoRoot string, patrones ...string) ([]string, error) {
 	var rutas []string
 	for _, r := range strings.Split(string(out), "\x00") {
 		if r != "" {
-			rutas = append(rutas, filepath.ToSlash(r))
+			rutas = append(rutas, textutil.ASlash(r))
 		}
 	}
 	return rutas, nil
