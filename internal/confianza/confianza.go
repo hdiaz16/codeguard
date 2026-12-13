@@ -18,6 +18,7 @@
 package confianza
 
 import (
+	"codeguard/internal/textutil"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -74,7 +75,7 @@ func Detectar(repoRoot string) []Artefacto {
 	var arts []Artefacto
 
 	add := func(rel, clase string) {
-		rel = filepath.ToSlash(rel)
+		rel = textutil.ASlash(rel)
 		if vistos[rel] {
 			return
 		}
@@ -101,7 +102,7 @@ func Detectar(repoRoot string) []Artefacto {
 				if e.Name() == "node_modules" {
 					binDir := filepath.Join(dir, "node_modules", ".bin")
 					if _, err := os.Stat(filepath.Join(repoRoot, filepath.FromSlash(binDir))); err == nil {
-						rel := filepath.ToSlash(binDir)
+						rel := textutil.ASlash(binDir)
 						if !vistos[rel] {
 							vistos[rel] = true
 							// El digest del binario-repo es el de la lista de sus
@@ -177,7 +178,7 @@ func directoriosDelRepo(repoRoot string) map[string]bool {
 		}
 		rel, e := filepath.Rel(repoRoot, filepath.Dir(ruta))
 		if e == nil {
-			marcarAncestros(dirs, filepath.ToSlash(filepath.Join(rel, d.Name())))
+			marcarAncestros(dirs, textutil.ASlash(filepath.Join(rel, d.Name())))
 		}
 		return nil
 	})
@@ -187,7 +188,7 @@ func directoriosDelRepo(repoRoot string) map[string]bool {
 func marcarAncestros(dirs map[string]bool, rutaArchivo string) {
 	d := filepath.Dir(filepath.FromSlash(rutaArchivo))
 	for {
-		rel := filepath.ToSlash(d)
+		rel := textutil.ASlash(d)
 		if rel == "." || rel == "/" || rel == "" {
 			return
 		}
@@ -294,7 +295,7 @@ func claveRepo(repoRoot string) string {
 	if canon, err := filepath.EvalSymlinks(abs); err == nil {
 		abs = canon
 	}
-	return strings.ToLower(filepath.ToSlash(abs))
+	return strings.ToLower(textutil.ASlash(abs))
 }
 
 func leerRegistro() map[string]entradaConfianza {
