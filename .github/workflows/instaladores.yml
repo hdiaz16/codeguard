@@ -7,6 +7,7 @@ on:
 jobs:
   linux:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -24,19 +25,91 @@ jobs:
           test ! -e /tmp/cghome/.local/share/codeguard
   windows:
     runs-on: windows-latest
+    # El setup descarga motores (gitleaks/trivy) y compila los de Go:
+    # EjecutarMotores en setup.iss espera hasta 60 min antes de degradar.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with: { go-version-file: go.mod }
+      # build-python-wheelhouse.ps1 exige Python 3.13 x64 exacto; el python
+      # por defecto del runner no lo garantiza.
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
       - name: Build Windows
         run: go build -o codeguard.exe ./cmd/codeguard
-      - name: Inno Setup silencioso + desinstalación limpia
+      - name: Inno Setup
         shell: pwsh
         run: |
           choco install innosetup -y --no-progress
-          # build-dist.ps1 genera reglas.iss/motores.iss y compila setup.iss
-          ./dist/build-dist.ps1
-          Start-Process -Wait dist/CodeGuard-Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART'
-          & "$env:LOCALAPPDATA\CodeGuard\bin\codeguard.exe" version
-          Start-Process -Wait "$env:LOCALAPPDATA\CodeGuard\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART'
-          if (Test-Path "$env:LOCALAPPDATA\CodeGuard\bin\codeguard.exe") { throw "residuo tras desinstalar" }
+          # build-dist.ps1 busca ISCC solo en rutas fijas; verificar aqui
+          # para que un cambio de ruta de choco falle con nombre, no en silencio
+          # (sin ISCC, build-dist termina "bien" y no genera el Setup).
+          $iscc = @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
+                    "C:\Program Files (x86)\Inno Setup 6\ISCC.exe") |
+                  Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { throw "ISCC.exe no encontrado tras choco install innosetup" }
+          Write-Host "ISCC: $iscc"
+      - name: Build dist (clave efimera de CI)
+        shell: pwsh
+        run: |
+          # build-dist.ps1 exige una clave de release DPAPI para firmar el
+          # rulepack y aborta sin ella: en la maquina de release es la clave
+          # real; un runner limpio no tiene ninguna. Se genera una EFIMERA
+          # solo para validar el instalador (muere con el runner, jamas firma
+          # una release). La salida se descarta: keygen imprime la semilla.
+          $null = go run ./cmd/codeguard-release keygen
+          if ($LASTEXITCODE -ne 0) { throw "keygen efimero fallo ($LASTEXITCODE)" }
+          # build-dist esta escrito para Windows PowerShell 5.1 (lo invoca con
+          # powershell -File en sus subpasos); correrlo igual aqui.
+          powershell -NoProfile -ExecutionPolicy Bypass -File dist\build-dist.ps1
+          if ($LASTEXITCODE -ne 0) { throw "build-dist.ps1 fallo ($LASTEXITCODE)" }
+          if (-not (Test-Path dist\CodeGuard-Setup.exe)) {
+            throw "build-dist no genero dist\CodeGuard-Setup.exe"
+          }
+      - name: Instalar silencioso + version
+        shell: pwsh
+        run: |
+          $log = "$env:RUNNER_TEMP\codeguard-setup.log"
+          $p = Start-Process -Wait -PassThru dist\CodeGuard-Setup.exe `
+            -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/LOG=$log"
+          if ($p.ExitCode -ne 0) {
+            Get-Content $log -Tail 80 -ErrorAction SilentlyContinue
+            throw "CodeGuard-Setup.exe salio con $($p.ExitCode)"
+          }
+          $exe = "$env:LOCALAPPDATA\CodeGuard\bin\codeguard.exe"
+          if (-not (Test-Path $exe)) {
+            Get-Content $log -Tail 80 -ErrorAction SilentlyContinue
+            throw "no se instalo en $exe"
+          }
+          & $exe version
+          if ($LASTEXITCODE -ne 0) { throw "codeguard version fallo ($LASTEXITCODE)" }
+      - name: Desinstalacion limpia
+        shell: pwsh
+        run: |
+          $log = "$env:RUNNER_TEMP\codeguard-uninstall.log"
+          $unins = "$env:LOCALAPPDATA\CodeGuard\unins000.exe"
+          if (-not (Test-Path $unins)) { throw "no existe desinstalador en $unins" }
+          $p = Start-Process -Wait -PassThru $unins `
+            -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/LOG=$log"
+          if ($p.ExitCode -ne 0) {
+            Get-Content $log -Tail 80 -ErrorAction SilentlyContinue
+            throw "unins000.exe salio con $($p.ExitCode)"
+          }
+          foreach ($residuo in @("$env:LOCALAPPDATA\CodeGuard\bin\codeguard.exe",
+                                 "$env:LOCALAPPDATA\CodeGuard\bin\codeguard-daemon.exe",
+                                 "$env:LOCALAPPDATA\CodeGuard\engines",
+                                 "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\CodeGuard.lnk")) {
+            if (Test-Path $residuo) { throw "residuo tras desinstalar: $residuo" }
+          }
+          $path = [Environment]::GetEnvironmentVariable('Path', 'User')
+          if ($path -match 'CodeGuard') { throw "PATH de usuario conserva CodeGuard: $path" }
+      - name: Logs del instalador (siempre)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-instalador-windows
+          path: |
+            ${{ runner.temp }}/codeguard-setup.log
+            ${{ runner.temp }}/codeguard-uninstall.log
+          if-no-files-found: ignore
