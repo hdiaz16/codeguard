@@ -2,6 +2,7 @@
 package gitleaks
 
 import (
+	"codeguard/internal/textutil"
 	"context"
 	"encoding/json"
 	"errors"
@@ -309,7 +310,7 @@ func hallazgos(leaks []leak) []finding.Finding {
 	vistos := make(map[string]bool, len(leaks))
 	findings := make([]finding.Finding, 0, len(leaks))
 	for _, l := range leaks {
-		archivo := filepath.ToSlash(l.File)
+		archivo := textutil.ASlash(l.File)
 		clave := l.RuleID + "\x00" + archivo + "\x00" + strconv.Itoa(l.StartLine)
 		if vistos[clave] {
 			continue

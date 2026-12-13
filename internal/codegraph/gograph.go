@@ -1,6 +1,7 @@
 package codegraph
 
 import (
+	"codeguard/internal/textutil"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -13,7 +14,7 @@ import (
 // BuildGo recorre el repo Go y arma el grafo función→función + función→consulta.
 func BuildGo(root string) (*Graph, error) {
 	fset := token.NewFileSet()
-	g := &Graph{Lang: "go", Root: filepath.ToSlash(root)}
+	g := &Graph{Lang: "go", Root: textutil.ASlash(root)}
 	nodeSet := map[string]*Node{}
 	// mapa nombre-de-función → id completo, para resolver llamadas dentro del repo
 	byName := map[string][]string{}
@@ -60,7 +61,7 @@ func BuildGo(root string) (*Graph, error) {
 		}
 		pkg := f.Name.Name
 		rel, _ := filepath.Rel(root, p)
-		rel = filepath.ToSlash(rel)
+		rel = textutil.ASlash(rel)
 
 		// Imports del archivo: nombre visible → base de la ruta. Es lo que
 		// permite distinguir «x es un paquete» de «x es una variable» en x.Bar()

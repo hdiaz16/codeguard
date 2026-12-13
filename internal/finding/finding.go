@@ -2,9 +2,9 @@
 package finding
 
 import (
+	"codeguard/internal/textutil"
 	"crypto/sha256"
 	"encoding/hex"
-	"path/filepath"
 	"strings"
 )
 
@@ -90,7 +90,7 @@ const (
 // sha256(rule_key + ruta_normalizada + contenido_normalizado_de_la_linea).
 // Sin número de línea, para que sobreviva desplazamientos del archivo.
 func (f *Finding) ComputeFingerprint() string {
-	path := filepath.ToSlash(f.File)
+	path := textutil.ASlash(strings.ReplaceAll(f.File, `\`, "/"))
 	content := strings.TrimSpace(f.LineContent)
 	h := sha256.Sum256([]byte(f.RuleKey + "\x00" + path + "\x00" + content))
 	f.Fingerprint = hex.EncodeToString(h[:])
@@ -111,4 +111,3 @@ func (f *Finding) Normalizar() {
 		f.EndLine = f.Line
 	}
 }
-

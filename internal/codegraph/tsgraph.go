@@ -1,6 +1,7 @@
 package codegraph
 
 import (
+	"codeguard/internal/textutil"
 	"fmt"
 	"os"
 	"path"
@@ -49,7 +50,7 @@ func BuildTS(root string) (*Graph, error) {
 	if err != nil {
 		return nil, err
 	}
-	g := &Graph{Lang: "typescript", Root: filepath.ToSlash(root)}
+	g := &Graph{Lang: "typescript", Root: textutil.ASlash(root)}
 	nodes := map[string]*Node{}
 	byName := map[string][]string{} // nombre simple → ids (para resolver llamadas)
 
@@ -229,7 +230,7 @@ func Build(root string) (*Graph, error) {
 	case hayTS:
 		return BuildTS(root)
 	}
-	return &Graph{Lang: "?", Root: filepath.ToSlash(root)}, nil
+	return &Graph{Lang: "?", Root: textutil.ASlash(root)}, nil
 }
 
 func tieneRastreados(root string, patrones ...string) bool {

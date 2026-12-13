@@ -12,6 +12,7 @@
 package identidad
 
 import (
+	"codeguard/internal/textutil"
 	"crypto/sha256"
 	_ "embed"
 	"encoding/hex"
@@ -319,7 +320,7 @@ func HuellaArbol(raiz string) (string, error) {
 		if err != nil {
 			return err
 		}
-		lineas = append(lineas, filepath.ToSlash(rel)+":"+suma)
+		lineas = append(lineas, textutil.ASlash(rel)+":"+suma)
 		return nil
 	})
 	if err != nil {

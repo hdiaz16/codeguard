@@ -1,6 +1,7 @@
 package linters
 
 import (
+	"codeguard/internal/textutil"
 	"context"
 	"fmt"
 	"os"
@@ -163,7 +164,7 @@ func correrProyecto(ctx context.Context, repoRoot, dir string) ([]finding.Findin
 		}
 		lineNo, _ := strconv.Atoi(m[2])
 		// tsc reporta relativo a SU proyecto; el hallazgo viaja relativo al repo.
-		file := filepath.ToSlash(m[1])
+		file := textutil.ASlash(m[1])
 		// esAbsolutaJS y no path.IsAbs: path.IsAbs sólo mira el '/' inicial, así
 		// que una ruta absoluta de Windows —"C:/repo/src/foo.ts", que tsc emite
 		// según el tsconfig o cuando el archivo cae fuera del rootDir— pasaba por

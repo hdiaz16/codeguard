@@ -2,6 +2,7 @@ package govulncheck
 
 import (
 	"bytes"
+	"codeguard/internal/textutil"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -244,13 +245,13 @@ func sinPresentarse(seIdentifico bool) string {
 // Devuelve "" cuando la absoluta cae FUERA del repo (el marco apunta al caché de
 // módulos y no a código propio); el llamador cae entonces al go.mod del módulo.
 func rutaEnRepo(repoRoot, dir, nombre string) string {
-	rel := filepath.ToSlash(nombre)
+	rel := textutil.ASlash(nombre)
 	if path.IsAbs(rel) {
 		r, err := filepath.Rel(repoRoot, filepath.FromSlash(rel))
 		if err != nil {
 			return "" // volúmenes distintos en Windows, por ejemplo
 		}
-		r = filepath.ToSlash(r)
+		r = textutil.ASlash(r)
 		if r == ".." || strings.HasPrefix(r, "../") {
 			return ""
 		}

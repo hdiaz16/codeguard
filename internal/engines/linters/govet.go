@@ -55,7 +55,7 @@ func (e GoVet) Run(ctx context.Context, in engines.Input) ([]finding.Finding, er
 	pkgs := map[string]bool{}
 	for _, f := range filesWithExt(in, ".go") {
 		dir := filepath.Dir(filepath.FromSlash(f.Path))
-		pkgs["./"+filepath.ToSlash(dir)] = true
+		pkgs["./"+textutil.ASlash(dir)] = true
 	}
 	// Ordenados: la lista entra en la clave del caché, y un orden de mapa haría
 	// que la misma corrida produjera claves distintas cada vez — un caché que
@@ -446,7 +446,7 @@ func (r *resolutorDeRutasVet) relativa(p string) string {
 		return limpia
 	}
 	r.cargar()
-	normalizada := strings.ToLower(filepath.ToSlash(rutaReportada))
+	normalizada := strings.ToLower(textutil.ASlash(rutaReportada))
 	coincidencia := ""
 	for _, rel := range r.archivos {
 		if !strings.HasSuffix(normalizada, "/"+strings.ToLower(rel)) {
@@ -487,7 +487,7 @@ func (r *resolutorDeRutasVet) cargar() {
 		}
 		rel, relErr := filepath.Rel(r.repoRoot, p)
 		if relErr == nil {
-			r.archivos = append(r.archivos, filepath.ToSlash(rel))
+			r.archivos = append(r.archivos, textutil.ASlash(rel))
 		}
 		return nil
 	})

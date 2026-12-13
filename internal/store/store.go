@@ -2,6 +2,7 @@
 package store
 
 import (
+	"codeguard/internal/textutil"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
@@ -62,7 +63,7 @@ func RepoIDDe(repoRoot, remote string) string {
 	} else if abs, err := filepath.Abs(repoRoot); err == nil && abs != "" {
 		realPath = abs
 	}
-	limpia := strings.TrimRight(filepath.ToSlash(filepath.Clean(realPath)), "/")
+	limpia := strings.TrimRight(textutil.ASlash(filepath.Clean(realPath)), "/")
 	return CanonicalRepoID("local/" + limpia)
 }
 
@@ -87,7 +88,7 @@ func dsnSQLite(path string, busyMS int) string {
 	// mientras que la ruta cruda aterrizaba bien en las cuatro. El driver parte
 	// el DSN por el primer '?' y pasa el resto tal cual, y Windows PROHÍBE '?'
 	// en un nombre de archivo: no queda nada que escapar.
-	return fmt.Sprintf("%s?%s", filepath.ToSlash(path), v.Encode())
+	return fmt.Sprintf("%s?%s", textutil.ASlash(path), v.Encode())
 }
 
 func abrir(path string, busyMS int) (*Store, error) {

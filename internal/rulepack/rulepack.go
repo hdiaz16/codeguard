@@ -7,6 +7,7 @@
 package rulepack
 
 import (
+	"codeguard/internal/textutil"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
@@ -133,7 +134,7 @@ func Inventario(dir string) ([]ArchivoDelArbol, error) {
 		if relErr != nil {
 			return relErr
 		}
-		rel = filepath.ToSlash(rel)
+		rel = textutil.ASlash(rel)
 		if rel == "." {
 			return nil
 		}

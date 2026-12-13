@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -104,7 +105,7 @@ func TestLoadColapsaDuplicadosPreexistentes(t *testing.T) {
 		{Root: filepath.ToSlash(repo), Nombre: "proyecto", Alta: "2026-01-05T09:00:00Z",
 			UltVez: "2026-01-05T09:00:00Z", Lenguaje: "go"},
 		// La nueva: mismo directorio, otra escritura, análisis reciente.
-		{Root: strings.ToUpper(filepath.ToSlash(canonico)) + "/", Nombre: "proyecto", Alta: "2026-08-01T10:00:00Z",
+		{Root: varianteRuta(canonico), Nombre: "proyecto", Alta: "2026-08-01T10:00:00Z",
 			UltVez: "2026-08-10T18:30:00Z", Lenguaje: "go,ts"},
 	})
 
@@ -216,4 +217,13 @@ func leer(t *testing.T) []Repo {
 		t.Fatal(err)
 	}
 	return repos
+}
+
+func varianteRuta(canonico string) string {
+	if runtime.GOOS == "windows" {
+		return strings.ToUpper(filepath.ToSlash(canonico)) + "/"
+	}
+	// En Unix las rutas distinguen mayúsculas: la variante del mismo
+	// directorio es la barra final, no el cambio de caso.
+	return filepath.ToSlash(canonico) + "/"
 }

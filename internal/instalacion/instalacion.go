@@ -1,10 +1,7 @@
 // Package instalacion sabe dónde deja las cosas el instalador de CodeGuard.
 package instalacion
 
-import (
-	"os"
-	"path/filepath"
-)
+import "path/filepath"
 
 // DirMotores es el directorio donde el instalador deja los motores
 // descargables: los .exe (gitleaks, trivy) y los .jar y directorios de las
@@ -32,7 +29,7 @@ import (
 // importar cmd/, y las dos copias tenían el mismo fallo. Una sola copia es lo
 // que impide que el arreglo se quede a medias.
 func DirMotores() string {
-	base := os.Getenv("LOCALAPPDATA")
+	base := DirBase()
 	if base == "" {
 		return ""
 	}

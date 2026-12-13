@@ -1,6 +1,7 @@
 package linters
 
 import (
+	"codeguard/internal/textutil"
 	"context"
 	"errors"
 	"fmt"
@@ -293,7 +294,7 @@ func relTo(root, p string) string {
 	if rel, ok := relDentroDeInstantanea(root, p); ok {
 		return rel
 	}
-	return filepath.ToSlash(p)
+	return textutil.ASlash(p)
 }
 
 func relDentroDeInstantanea(root, p string) (string, bool) {
@@ -313,7 +314,7 @@ func relDentroDeInstantanea(root, p string) (string, bool) {
 		if !strings.EqualFold(partes[i], base) || i == len(partes)-1 {
 			continue
 		}
-		rel := filepath.ToSlash(filepath.Join(partes[i+1:]...))
+		rel := textutil.ASlash(filepath.Join(partes[i+1:]...))
 		if rel != "" && rel != "." && !strings.HasPrefix(rel, "../") {
 			return rel, true
 		}
@@ -350,7 +351,7 @@ func relExistentePorIdentidad(root, p string) (string, bool) {
 			if len(partes) == 0 {
 				return ".", true
 			}
-			return filepath.ToSlash(filepath.Join(partes...)), true
+			return textutil.ASlash(filepath.Join(partes...)), true
 		}
 		padre := filepath.Dir(actual)
 		if padre == actual {
@@ -378,11 +379,14 @@ func relExistentePorIdentidad(root, p string) (string, bool) {
 // raíz. Un resultado que empieza por ".." es Rel diciendo "está en otro sitio",
 // no una ruta utilizable.
 func relDentroDe(root, p string) (string, bool) {
+	if rel, ok := textutil.RelSlash(root, p); ok {
+		return rel, true
+	}
 	rel, err := filepath.Rel(root, p)
 	if err != nil {
 		return "", false
 	}
-	rel = filepath.ToSlash(rel)
+	rel = textutil.ASlash(rel)
 	if rel == ".." || strings.HasPrefix(rel, "../") {
 		return "", false
 	}

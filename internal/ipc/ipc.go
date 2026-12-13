@@ -8,12 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net"
-	"os"
-	"os/user"
-	"strings"
 	"time"
-
-	"github.com/Microsoft/go-winio"
 
 	"codeguard/internal/capas"
 	"codeguard/internal/finding"
@@ -286,42 +281,6 @@ func (r *Response) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
-// PipeName devuelve \\.\pipe\codeguard-<SID del usuario actual>.
-//
-// CODEGUARD_PIPE lo sustituye entero. Existe porque el pipe es exclusivo: las
-// pruebas necesitan el suyo para no chocar con un daemon real corriendo en la
-// misma máquina, y sirve igual para correr una instancia aislada a mano.
-func PipeName() (string, error) {
-	if p := os.Getenv("CODEGUARD_PIPE"); p != "" {
-		if !strings.HasPrefix(p, `\\.\pipe\`) {
-			p = `\\.\pipe\` + p
-		}
-		return p, nil
-	}
-	u, err := user.Current()
-	if err != nil {
-		return "", err
-	}
-	return `\\.\pipe\codeguard-` + u.Uid, nil
-}
-
-// Listen abre el pipe con DACL que solo admite al usuario actual.
-func Listen() (net.Listener, error) {
-	name, err := PipeName()
-	if err != nil {
-		return nil, err
-	}
-	u, err := user.Current()
-	if err != nil {
-		return nil, err
-	}
-	return winio.ListenPipe(name, &winio.PipeConfig{
-		SecurityDescriptor: fmt.Sprintf("D:P(A;;GA;;;%s)", u.Uid),
-		InputBufferSize:    1 << 20,
-		OutputBufferSize:   1 << 20,
-	})
-}
-
 // Call conecta con el daemon, manda la petición y espera la respuesta.
 // La conexión debe ser inmediata (el daemon está o no está: 2 s); la
 // respuesta puede tardar hasta timeout + margen, porque el daemon corta
@@ -334,7 +293,7 @@ func Call(req *Request, timeout time.Duration) (*Response, error) {
 	limite := time.Now().Add(2 * time.Second)
 	for {
 		dial := 500 * time.Millisecond
-		conn, err = winio.DialPipe(name, &dial)
+		conn, err = dialPipe(name, dial)
 		if err == nil {
 			break
 		}

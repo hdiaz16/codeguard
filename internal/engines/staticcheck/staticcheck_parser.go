@@ -108,10 +108,10 @@ func interpretar(raw []byte, dir string, bases ...string) ([]finding.Finding, er
 // la raíz. Un path absoluto que no cuelga de ninguna base se deja tal cual:
 // mejor uno raro que uno inventado.
 func relativizar(file string, bases []string, dir string) string {
-	f := filepath.ToSlash(file)
+	f := textutil.ASlash(file)
 	recortado := false
 	for _, b := range bases {
-		base := filepath.ToSlash(b)
+		base := textutil.ASlash(b)
 		if base != "" && len(f) > len(base)+1 && f[len(base)] == '/' &&
 			strings.EqualFold(f[:len(base)], base) {
 			f, recortado = f[len(base)+1:], true

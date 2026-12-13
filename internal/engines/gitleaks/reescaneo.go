@@ -2,6 +2,7 @@ package gitleaks
 
 import (
 	"bytes"
+	"codeguard/internal/textutil"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -218,7 +219,7 @@ func copiar(arbol, ruta string, lineas []gitdiff.LineaAnadida) (string, int64, e
 		buf.WriteByte('\n')
 	}
 
-	rel := filepath.ToSlash(ruta)
+	rel := textutil.ASlash(ruta)
 	if seguro(rel) {
 		destino := filepath.Join(arbol, filepath.FromSlash(rel))
 		if err := os.MkdirAll(filepath.Dir(destino), 0o700); err == nil {

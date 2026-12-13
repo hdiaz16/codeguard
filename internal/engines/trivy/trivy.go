@@ -4,6 +4,7 @@
 package trivy
 
 import (
+	"codeguard/internal/textutil"
 	"context"
 	"encoding/json"
 	"errors"
@@ -186,7 +187,7 @@ func (e *Engine) Run(ctx context.Context, in engines.Input) ([]finding.Finding, 
 				Pillar:      finding.Security,
 				Severity:    sev,
 				Blocking:    critical && e.BlockCritical,
-				File:        filepath.ToSlash(r.Target),
+				File:        textutil.ASlash(r.Target),
 				Line:        1,
 				Message:     fmt.Sprintf("%s en %s@%s: %s", v.VulnerabilityID, v.PkgName, v.InstalledVersion, v.Title),
 				Why:         "OWASP A03 2025 (cadena de suministro): una dependencia con CVE conocido es superficie de ataque directa.",

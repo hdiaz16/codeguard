@@ -1,7 +1,7 @@
 package codegraph
 
 import (
-	"path/filepath"
+	"codeguard/internal/textutil"
 	"regexp"
 	"strings"
 )
@@ -77,7 +77,7 @@ type OverlayFinding struct {
 // NodeAt devuelve el ID de la función que contiene ese archivo:línea — así se
 // mapea un hallazgo (que vive en una línea) a un nodo del grafo.
 func (g *Graph) NodeAt(file string, line int) string {
-	file = strings.TrimPrefix(filepath.ToSlash(file), "./")
+	file = strings.TrimPrefix(textutil.ASlash(file), "./")
 	best, bestLine := "", -1
 	for _, n := range g.Nodes {
 		if n.Kind == "query" || n.File != file {

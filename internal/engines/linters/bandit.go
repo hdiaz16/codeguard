@@ -1,6 +1,7 @@
 package linters
 
 import (
+	"codeguard/internal/textutil"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -238,7 +239,7 @@ func parseBanditJSON(raw, repoRoot string) ([]finding.Finding, []banditError, er
 }
 
 func normalizarRutaBandit(ruta string) string {
-	ruta = filepath.ToSlash(filepath.Clean(ruta))
+	ruta = textutil.ASlash(filepath.Clean(ruta))
 	return strings.TrimPrefix(ruta, "./")
 }
 

@@ -217,7 +217,7 @@ func rutaRepoJava(repoRoot, dir, p string) string {
 	// divergir.
 	if esAbsolutaJS(limpia) {
 		for _, base := range basesRepo(repoRoot) {
-			b := strings.TrimSuffix(filepath.ToSlash(base), "/")
+			b := strings.TrimSuffix(textutil.ASlash(base), "/")
 			if b != "" && len(limpia) > len(b)+1 && limpia[len(b)] == '/' &&
 				strings.EqualFold(limpia[:len(b)], b) {
 				return limpia[len(b)+1:]

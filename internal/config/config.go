@@ -323,6 +323,15 @@ func Load(repoRoot string) (*Config, error) {
 func RutaLLMLocal() string {
 	base := os.Getenv("LOCALAPPDATA")
 	if base == "" {
+		// Unix: XDG_CONFIG_HOME o ~/.config. Misma garantía: absoluta o nada.
+		base = os.Getenv("XDG_CONFIG_HOME")
+		if base == "" {
+			if home, err := os.UserHomeDir(); err == nil {
+				base = filepath.Join(home, ".config")
+			}
+		}
+	}
+	if base == "" {
 		return ""
 	}
 	ruta := filepath.Join(base, "codeguard", "llm-local.yaml")
