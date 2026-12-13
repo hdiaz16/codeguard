@@ -4,6 +4,8 @@
 // passphrase que administrar ni olvidar. Es el guardado elegido para la
 // clave privada de release (W3, decisión de Héctor 2026-08-23: el release es
 // local, la clave vive local — ver docs/threat-model-rulepack.md).
+//go:build windows
+
 package dpapi
 
 import (
