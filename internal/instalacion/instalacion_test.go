@@ -34,6 +34,14 @@ func TestDirMotoresEsAbsolutaOEsNada(t *testing.T) {
 	for _, c := range casos {
 		t.Run(c.nombre, func(t *testing.T) {
 			t.Setenv("LOCALAPPDATA", c.localappdata)
+			if runtime.GOOS != "windows" {
+				if c.quieroVacio {
+					t.Setenv("XDG_DATA_HOME", "")
+				} else {
+					t.Setenv("XDG_DATA_HOME", c.localappdata)
+				}
+				t.Setenv("HOME", "")
+			}
 			got := DirMotores()
 			if c.quieroVacio {
 				if got != "" {
