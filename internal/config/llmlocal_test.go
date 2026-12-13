@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -91,6 +92,14 @@ func TestRutaLLMLocalNuncaEsRelativa(t *testing.T) {
 	for _, c := range casos {
 		t.Run(c.nombre, func(t *testing.T) {
 			t.Setenv("LOCALAPPDATA", c.localappdata)
+			if runtime.GOOS != "windows" {
+				if c.quieroVacia {
+					t.Setenv("XDG_CONFIG_HOME", "")
+				} else {
+					t.Setenv("XDG_CONFIG_HOME", c.localappdata)
+				}
+				t.Setenv("HOME", "")
+			}
 			got := RutaLLMLocal()
 			if c.quieroVacia {
 				if got != "" {
